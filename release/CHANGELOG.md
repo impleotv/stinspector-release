@@ -1,4 +1,32 @@
 ﻿
+<a name="v1.7.0"></a>
+## [v1.7.0](https://github.com/impleotv/stinspector/compare/v1.6.0...v1.7.0) (2026-12-01)
+
+### Build
+
+* use solid LZMA for the Windows installer
+
+### Chore
+
+* Update deps
+* Update report and the manual
+* Update deps and AGENTS/README
+* Update deps
+* version 1.5.6
+
+### Feat
+
+* Version 1.7.0 MCP
+* add opt-in ST 0601 Tag 12 spelling advisory
+* inspect ST 0601 plausibility warnings and show packet-specific findings
+* open the first affected packet for ST 0601 field decode findings
+
+### Pull Requests
+
+* Merge pull request [#4](https://github.com/impleotv/stinspector/issues/4) from impleotv/codex/klv-packet-presence-warning
+* Merge pull request [#3](https://github.com/impleotv/stinspector/issues/3) from impleotv/codex/misp-video-sampling
+
+
 <a name="v1.6.0"></a>
 ## [v1.6.0](https://github.com/impleotv/stinspector/compare/v1.5.5...v1.6.0) (2026-11-18)
 
