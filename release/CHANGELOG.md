@@ -1,4 +1,17 @@
 ﻿
+<a name="v1.7.1"></a>
+## [v1.7.1](https://github.com/impleotv/stinspector/compare/v1.7.0...v1.7.1) (2026-12-01)
+
+### Chore
+
+* Speed up manual upload
+
+### Fix
+
+* Fix embedded manual load
+* Fix embedded manual load
+
+
 <a name="v1.7.0"></a>
 ## [v1.7.0](https://github.com/impleotv/stinspector/compare/v1.6.0...v1.7.0) (2026-12-01)
 
