@@ -1,4 +1,41 @@
 ﻿
+<a name="v1.8.1"></a>
+## [v1.8.1](https://github.com/impleotv/stinspector/compare/v1.8.0...v1.8.1) (2026-12-10)
+
+
+<a name="v1.8.0"></a>
+## [v1.8.0](https://github.com/impleotv/stinspector/compare/v1.7.2...v1.8.0) (2026-12-10)
+
+### Chore
+
+* version 1.8.0
+* Update deps
+* Ver 1.7.2
+
+### Docs
+
+* add dynamic resolution sample and chart
+
+### Feat
+
+* expand stream reporting and KLV evidence
+* add recording bitrate and resolution charts
+
+
+<a name="v1.7.2"></a>
+## [v1.7.2](https://github.com/impleotv/stinspector/compare/v1.7.1...v1.7.2) (2026-12-06)
+
+### Chore
+
+* Update deps
+* Modify updater
+* Ver1.7.1
+
+### Feat
+
+* Add MCP functionality
+
+
 <a name="v1.7.1"></a>
 ## [v1.7.1](https://github.com/impleotv/stinspector/compare/v1.7.0...v1.7.1) (2026-12-01)
 
