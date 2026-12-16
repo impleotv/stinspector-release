@@ -1,5 +1,5 @@
 ﻿const releaseRepo = 'impleotv/stinspector-release';
-const apiUrl = `https://api.github.com/repos/${releaseRepo}/releases/latest`;
+const apiUrl = `https://api.github.com/repos/${releaseRepo}/releases`;
 const releasesUrl = `https://github.com/${releaseRepo}/releases`;
 const demoFilesUrl = `https://github.com/${releaseRepo}/releases/download/v.0.0.0/testfiles.zip`;
 const aptBaseUrl = `https://impleotv.github.io/stinspector-release/apt`;
@@ -179,18 +179,14 @@ function createPrimaryDownload(asset) {
   });
 }
 
-function createMacosDownload(dmgAsset) {
-  if (!dmgAsset) {
-    return null;
-  }
-
+function createMacosDownload({ asset, version }) {
   return createDownloadCard({
-    heading: 'mac',
-    title: dmgAsset.name,
-    description: 'Disk image for drag-and-drop installation on mac OS.',
+    heading: 'macOS',
+    title: asset.name,
+    description: `Download ${version} for drag-and-drop installation on macOS.`,
     buttonLabel: 'Download .dmg',
-    href: dmgAsset.browser_download_url,
-    size: dmgAsset.size,
+    href: asset.browser_download_url,
+    size: asset.size,
     codeBlock: [
       'Open the .dmg file',
       'Drag StInspector.app into Applications',
@@ -306,20 +302,18 @@ function createUnavailableCard() {
   });
 }
 
-function renderAssets(release) {
+function renderAssets(release, macosDownload) {
   const assets = release.assets || [];
   const installerAsset = assets.find((asset) => /installer.*\.exe$/i.test(asset.name))
     || assets.find((asset) => /\.exe$/i.test(asset.name));
-  const dmgAsset = assets.find((asset) => /\.dmg$/i.test(asset.name));
   const debAsset = assets.find((asset) => /\.deb$/i.test(asset.name));
 
   const primaryCards = [];
   if (installerAsset) {
     primaryCards.push(createPrimaryDownload(installerAsset));
   }
-  const macosCard = createMacosDownload(dmgAsset);
-  if (macosCard) {
-    primaryCards.push(macosCard);
+  if (macosDownload) {
+    primaryCards.push(createMacosDownload(macosDownload));
   }
 
   const linuxCards = [];
@@ -341,7 +335,7 @@ function renderAssets(release) {
 
   heroActions.replaceChildren(...rows);
 
-  if (installerAsset && dmgAsset && debAsset) {
+  if (installerAsset && macosDownload && debAsset) {
     releaseStatus.textContent = '';
     return;
   }
@@ -350,7 +344,7 @@ function renderAssets(release) {
   if (!installerAsset) {
     missingAssets.push('Windows installer');
   }
-  if (!dmgAsset) {
+  if (!macosDownload) {
     missingAssets.push('macOS disk image');
   }
   if (!debAsset) {
@@ -360,24 +354,51 @@ function renderAssets(release) {
   releaseStatus.textContent = `${missingAssets.join(', ')} ${missingAssets.length === 1 ? 'is' : 'are'} not attached to the latest release yet. Only published assets are shown below.`;
 }
 
+async function fetchReleaseJson(url) {
+  const response = await fetch(url, {
+    headers: {
+      Accept: 'application/vnd.github+json',
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`GitHub API returned ${response.status}`);
+  }
+  return response.json();
+}
+
+function findMacosDownload(release) {
+  const asset = release.assets?.find((asset) => /\.dmg$/i.test(asset.name));
+  return asset ? { asset, version: release.tag_name } : null;
+}
+
+async function findPreviousMacosDownload() {
+  const pageSize = 30;
+  for (let page = 1; ; page += 1) {
+    const releases = await fetchReleaseJson(`${apiUrl}?per_page=${pageSize}&page=${page}`);
+    for (const release of releases) {
+      if (release.draft || release.prerelease) {
+        continue;
+      }
+      const download = findMacosDownload(release);
+      if (download) {
+        return download;
+      }
+    }
+    if (releases.length < pageSize) {
+      return null;
+    }
+  }
+}
+
 async function loadLatestRelease() {
   try {
     renderHeroLinks();
 
-    const response = await fetch(apiUrl, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`GitHub API returned ${response.status}`);
-    }
-
-    const release = await response.json();
+    const release = await fetchReleaseJson(`${apiUrl}/latest`);
+    const macosDownload = findMacosDownload(release) || await findPreviousMacosDownload().catch(() => null);
     renderHeroLinks(release);
     setReleaseMeta(release.tag_name, release.published_at);
-    renderAssets(release);
+    renderAssets(release, macosDownload);
     changelogBody.innerHTML = renderMarkdown(release.body || '');
   } catch (error) {
     const errorState = document.createElement('p');
